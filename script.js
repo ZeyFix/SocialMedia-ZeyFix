@@ -14,29 +14,49 @@ var PISTES = [
   var b = document.body, title = document.querySelector('.title'), cur = document.getElementById('cur'), lab = cur.querySelector('span');
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  /* Projecteur sur le titre : suit la souris, ou se balade tout seul sur mobile */
-  var t1 = 0, tcEl = document.getElementById('tc'), sayp = document.getElementById('sayp'), words = [];
+  /* Projecteur, texte et curseur : on ne calcule que quand quelque chose bouge */
+  var t1 = 0, tcEl = document.getElementById('tc'), sayp = document.getElementById('sayp'), flare = document.querySelector('.flare');
   sayp.innerHTML = sayp.textContent.split(' ').map(function(w){ return '<span class="w">' + w + '</span>'; }).join(' ');
-  words = [].slice.call(sayp.querySelectorAll('.w'));
-  var tx = innerWidth / 2, ty = innerHeight / 2, lx = tx, ly = ty, dx = tx, dy = ty, moved = false, t0 = performance.now();
-  addEventListener('pointermove', function(e){ if(e.pointerType === 'mouse'){ tx = e.clientX; ty = e.clientY; moved = true; } });
-  (function loop(now){
-    title.style.translate = '0 ' + (scrollY * .16) + 'px';
+  var words = [].slice.call(sayp.querySelectorAll('.w')), shown = 0, raf = 0, sraf = 0, tx = 0, ty = 0, lx = 0, ly = 0;
+
+  function draw(){
+    title.style.setProperty('--mx', lx + 'px');
+    title.style.setProperty('--my', ly + 'px');
+    flare.style.transform = 'translate(' + lx + 'px,' + ly + 'px) translate(-50%,-50%)';
+  }
+  function glide(){
+    lx += (tx - lx) * .14; ly += (ty - ly) * .14;
+    draw();
+    raf = Math.abs(tx - lx) + Math.abs(ty - ly) > 1 ? requestAnimationFrame(glide) : 0;
+  }
+  function center(){ lx = tx = title.offsetWidth / 2; ly = ty = title.offsetHeight / 2; draw(); }
+  center(); addEventListener('resize', center);
+  if(document.fonts) document.fonts.ready.then(center);
+
+  addEventListener('pointermove', function(e){
+    if(e.pointerType !== 'mouse') return;
+    if(fine) cur.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+    if(reduce || scrollY > innerHeight) return;
     var r = title.getBoundingClientRect();
-    if(!moved || reduce){
-      var t = (now - t0) / 1000;
-      tx = r.left + r.width * (.5 + .42 * Math.sin(t * .4));
-      ty = r.top + r.height * (.5 + .22 * Math.sin(t * .63 + 1));
-      if(reduce){ tx = r.left + r.width / 2; ty = r.top + r.height / 2; }
-    }
-    if(t1){ var fr = ((now - t1) / 1000 * 24) | 0, z = function(n){ return (n < 10 ? '0' : '') + n; }; tcEl.textContent = z(fr / 86400 | 0) + ':' + z(fr / 1440 % 60 | 0) + ':' + z(fr / 24 % 60 | 0) + ':' + z(fr % 24); }
-    if(words.length){ var q = sayp.getBoundingClientRect(), pg = Math.min(1, Math.max(0, (innerHeight * .82 - q.top) / (q.height + innerHeight * .3))), k = Math.round(pg * words.length); words.forEach(function(w, i){ w.classList.toggle('on', i < k); }); }
-    lx += (tx - lx) * .08; ly += (ty - ly) * .08;
-    title.style.setProperty('--mx', (lx - r.left) + 'px');
-    title.style.setProperty('--my', (ly - r.top) + 'px');
-    if(fine){ dx += (tx - dx) * .3; dy += (ty - dy) * .3; cur.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
-    requestAnimationFrame(loop);
-  })(performance.now());
+    tx = e.clientX - r.left; ty = e.clientY - r.top;
+    if(!raf) raf = requestAnimationFrame(glide);
+  }, {passive:true});
+
+  function onScroll(){
+    sraf = 0;
+    if(fine && !reduce && scrollY < innerHeight) title.style.translate = '0 ' + (scrollY * .16) + 'px';
+    var q = sayp.getBoundingClientRect(), pg = Math.min(1, Math.max(0, (innerHeight * .82 - q.top) / (q.height + innerHeight * .3))), k = Math.round(pg * words.length);
+    if(k !== shown){ shown = k; words.forEach(function(w, i){ w.classList.toggle('on', i < k); }); }
+  }
+  addEventListener('scroll', function(){ if(!sraf) sraf = requestAnimationFrame(onScroll); }, {passive:true});
+  onScroll();
+
+  function z(n){ return (n < 10 ? '0' : '') + n; }
+  setInterval(function(){
+    if(!t1 || document.hidden || scrollY > innerHeight) return;
+    var fr = ((performance.now() - t1) / 1000 * 24) | 0;
+    tcEl.textContent = z(fr / 86400 | 0) + ':' + z(fr / 1440 % 60 | 0) + ':' + z(fr / 24 % 60 | 0) + ':' + z(fr % 24);
+  }, 125);
 
   /* Curseur : une pastille qui s'ouvre sur les liens */
   document.querySelectorAll('[data-c]').forEach(function(el){
