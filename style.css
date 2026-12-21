@@ -111,7 +111,7 @@ body.playing .eq i{animation:eq 1.1s ease-in-out infinite alternate}
 #snd,.trk button{color:#bbb}
 #snd:hover,body.playing #snd{color:#fff}
 .trk{display:flex;gap:18px}
-.trk button{background:none;border:0;font:400 1.05rem var(--serif);color:#999;padding:2px 0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.trk button{background:none;border:0;font:400 1.05rem var(--serif);color:#999;padding:2px 0;max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 .trk button:hover{color:#fff}.trk button.act{color:#fff;border-color:#fff}
 @media (max-width:640px){.trk button:not(.act){display:none}}
 @media (prefers-reduced-motion:reduce){.say .w{opacity:1}}
