@@ -1,4 +1,6 @@
 /* ===== TES 3 SONS : mets tes fichiers à côté de index.html et change les noms ici ===== */
+/* Détection automatique des .mp3 du dépôt GitHub (les noms exacts n'ont alors plus d'importance). Mets false pour n'utiliser que la liste ci-dessous. */
+var AUTO_DETECT = true;
 var PISTES = [
   { src: 'La Fève - NO HOOK.mp3', titre: 'NO HOOK' },
   { src: 'Tiakola - Coeur de Pirate.mp3', titre: 'Coeur de Pirate' },
@@ -103,7 +105,7 @@ var PISTES = [
     if(trk) trk.stop();
     var tk = { mode: null, dead: false }, a = new Audio(encodeURI(PISTES[i].src)); a.volume = 0; tk.el = a; trk = tk;
     tk.stop = function(){ tk.dead = true; if(tk.syn) tk.syn.stop(); else fade(a, 0, function(){ a.pause(); }); };
-    function fb(){ if(tk.dead || tk.mode) return; tk.mode = 'synth'; tk.syn = synth(i); }
+    function fb(){ if(tk.dead || tk.mode) return; tk.mode = 'synth'; tk.syn = synth(i); console.warn('Fichier audio introuvable :', a.src); if(tl.children[i]) tl.children[i].textContent = PISTES[i].titre + ' (introuvable)'; }
     function doFail(){
       if(tk.dead || tk.mode) return;
       var alt = PISTES[i].src.normalize('NFD');
@@ -126,6 +128,8 @@ var PISTES = [
     if(v && !started){ started = true; initAC(); master.gain.setTargetAtTime(.5, AC.currentTime, 2); play(ti < 0 ? 0 : ti); } else apply();
   }
   function pick(i){ if(!started){ ti = i; setOn(true); } else { if(!on) setOn(true); play(i); } }
+  function buildTracks(){
+  tl.innerHTML = '';
   PISTES.forEach(function(t, i){
     var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = t.titre; bt.title = t.titre;
     bt.addEventListener('click', function(){ pick(i); });
@@ -133,9 +137,26 @@ var PISTES = [
     bt.addEventListener('mouseleave', function(){ cur_big(false); });
     tl.appendChild(bt);
   });
+  mark();
+  }
+  buildTracks();
   function cur_big(v){ document.getElementById('cur').classList.toggle('big', v); }
   sb.addEventListener('click', function(){ setOn(!on); });
   addEventListener('keydown', function(e){ var n = parseInt(e.key, 10); if(n >= 1 && n <= PISTES.length) pick(n - 1); });
+
+  /* Détection automatique des .mp3 du dépôt */
+  (function(){
+    if(!AUTO_DETECT || !/\.github\.io$/.test(location.hostname) || !window.fetch) return;
+    var owner = location.hostname.split('.')[0], seg = location.pathname.split('/')[1] || '', repo = seg && seg.indexOf('.') < 0 ? seg : owner + '.github.io';
+    fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/').then(function(r){ return r.ok ? r.json() : []; }).then(function(list){
+      var f = list.filter(function(x){ return x.type === 'file' && /\.mp3$/i.test(x.name); }).map(function(x){ return x.name; }).sort();
+      if(!f.length) return;
+      if(f.length === PISTES.length && f.every(function(n, k){ return n === PISTES[k].src; })) return;
+      PISTES = f.map(function(n){ return { src: n, titre: n.replace(/\.mp3$/i, '') }; });
+      buildTracks();
+      if(started){ if(trk){ trk.stop(); trk = null; } var k = Math.min(Math.max(ti, 0), PISTES.length - 1); ti = -1; if(on) play(k); }
+    }).catch(function(){});
+  })();
 
   /* Ambiance colorée selon le réseau survolé */
   var leak = document.querySelector('.leak'), HUES = {
