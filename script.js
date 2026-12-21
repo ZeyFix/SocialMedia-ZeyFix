@@ -109,23 +109,23 @@ var PISTES = [
     function doFail(){
       if(tk.dead || tk.mode) return;
       var alt = PISTES[i].src.normalize('NFD');
-      if(!tk.nfd && alt !== PISTES[i].src){ tk.nfd = true; a.src = encodeURI(alt); var q = a.play(); if(q && q.then) q.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .6); } }, function(){}); return; }
+      if(!tk.nfd && alt !== PISTES[i].src){ tk.nfd = true; a.src = encodeURI(alt); var q = a.play(); if(q && q.then) q.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .18); } }, function(){}); return; }
       fb();
     }
     function fail(){ clearTimeout(tk.ft); tk.ft = setTimeout(doFail, 60); }
     a.addEventListener('error', fail);
     a.addEventListener('ended', function(){ play(i + 1); });
     var pr = a.play();
-    if(pr && pr.then){ pr.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .6); } }, function(e){ if(!e || e.name !== 'NotAllowedError') fail(); }); } else { fail(); }
+    if(pr && pr.then){ pr.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .18); } }, function(e){ if(!e || e.name !== 'NotAllowedError') fail(); }); } else { fail(); }
   }
   function apply(){
     if(!trk) return;
-    if(trk.mode === 'file'){ if(on){ trk.el.play().catch(function(){}); fade(trk.el, .6); } else { var e = trk.el; fade(e, 0, function(){ e.pause(); }); } }
-    AC.resume(); master.gain.setTargetAtTime(on ? .5 : 0, AC.currentTime, on ? 2 : .4);
+    if(trk.mode === 'file'){ if(on){ trk.el.play().catch(function(){}); fade(trk.el, .18); } else { var e = trk.el; fade(e, 0, function(){ e.pause(); }); } }
+    AC.resume(); master.gain.setTargetAtTime(on ? .15 : 0, AC.currentTime, on ? 2 : .4);
   }
   function setOn(v){
     on = v; b.classList.toggle('playing', v); sb.setAttribute('aria-pressed', v); sl.textContent = v ? 'Son' : 'Muet';
-    if(v && !started){ started = true; initAC(); master.gain.setTargetAtTime(.5, AC.currentTime, 2); play(ti < 0 ? 0 : ti); } else apply();
+    if(v && !started){ started = true; initAC(); master.gain.setTargetAtTime(.15, AC.currentTime, 2); play(ti < 0 ? 0 : ti); } else apply();
   }
   function pick(i){ if(!started){ ti = i; setOn(true); } else { if(!on) setOn(true); play(i); } }
   function buildTracks(){
