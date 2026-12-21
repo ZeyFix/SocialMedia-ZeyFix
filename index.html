@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeyFix</title>
+<meta name="description" content="ZeyFix : streams, clips et parties. Twitch, TikTok, Discord, X et Roblox.">
+<meta name="theme-color" content="#0b0a0a">
+<meta property="og:title" content="ZeyFix">
+<meta property="og:description" content="Streams, clips et parties. Tous mes réseaux.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='22' fill='%23ece6dc'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="leak" aria-hidden="true"><i></i><i></i></div>
+<div class="rays" aria-hidden="true"></div>
+<div class="gate" id="gate">
+  <p>Mets ton casque.</p>
+  <button class="in" id="in" data-c="Avec le son" type="button"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg>Entrer</button>
+  <button class="out" id="out" data-c="Sans le son" type="button">Entrer sans le son</button>
+</div>
+<div id="cur" aria-hidden="true"><span></span></div>
+<div id="plr">
+  <button id="snd" data-c="Son" type="button" aria-pressed="false" aria-label="Activer ou couper la musique"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="sl">Son</span></button>
+  <div class="trk" id="trk"></div>
+</div>
+
+<main>
+  <section class="hero">
+    <h1 class="title" aria-label="ZeyFix">
+      <span class="base" aria-hidden="true">ZeyFix</span>
+      <span class="lit" aria-hidden="true">ZeyFix</span>
+      <i class="flare" aria-hidden="true"></i>
+    </h1>
+    <div class="meta"><span>Streams, clips et parties Roblox</span><span id="tc" aria-hidden="true">00:00:00:00</span><span>Descends pour me retrouver</span></div>
+  </section>
+
+  <section class="say"><p id="sayp">Des parties jouées à fond, des clips montés à l’instinct, des lives sans filtre. Tout ça se passe ici.</p></section>
+
+  <section class="net" id="reseaux">
+    <p>Choisis où me suivre. Le live se passe sur Twitch, le reste suit.</p>
+    <div class="list">
+      <a class="row" data-c="Regarder" href="https://www.twitch.tv/zeyfix_tv" target="_blank" rel="noopener"><span class="n"><em>Twitch</em></span><span class="h">zeyfix_tv</span></a>
+      <a class="row" data-c="Voir" href="https://www.tiktok.com/@zeyfix_?lang=fr" target="_blank" rel="noopener"><span class="n"><em>TikTok</em></span><span class="h">@zeyfix_</span></a>
+      <button class="row" id="discord" data-c="Copier" type="button" aria-label="Copier le pseudo Discord zeyfix"><span class="n"><em>Discord</em></span><span class="h">zeyfix</span></button>
+      <a class="row" data-c="Suivre" href="https://x.com/ZeyFix_1" target="_blank" rel="noopener"><span class="n"><em>X</em></span><span class="h">@ZeyFix_1</span></a>
+      <a class="row" data-c="Profil" href="https://www.roblox.com/fr/users/2282126814/profile" target="_blank" rel="noopener"><span class="n"><em>Roblox</em></span><span class="h">Profil Roblox</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>À très vite.</p>
+  <small>© <span id="yr"></span> ZeyFix</small>
+</footer>
+
+<div id="views" role="status" aria-label="Nombre de vues du site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><b id="vn">0</b></div>
+
+<div class="toast" id="toast" role="status">Pseudo Discord copié</div>
+
+<script src="script.js"></script>
+</body>
+</html>
