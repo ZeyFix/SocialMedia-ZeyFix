@@ -1,8 +1,8 @@
 /* ===== TES 3 SONS : mets tes fichiers à côté de index.html et change les noms ici ===== */
 var PISTES = [
-  { src: 'son1.mp3', titre: 'Piste 1' },
-  { src: 'son2.mp3', titre: 'Piste 2' },
-  { src: 'son3.mp3', titre: 'Piste 3' }
+  { src: 'La Fève - NO HOOK.mp3', titre: 'NO HOOK' },
+  { src: 'Tiakola - Coeur de Pirate.mp3', titre: 'Coeur de Pirate' },
+  { src: 'Tiakola - Mélo Décalé.mp3', titre: 'Mélo Décalé' }
 ];
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,13 +101,20 @@ var PISTES = [
     if(i === ti && trk) return;
     ti = i; mark();
     if(trk) trk.stop();
-    var tk = { mode: null, dead: false }, a = new Audio(PISTES[i].src); a.volume = 0; tk.el = a; trk = tk;
+    var tk = { mode: null, dead: false }, a = new Audio(encodeURI(PISTES[i].src)); a.volume = 0; tk.el = a; trk = tk;
     tk.stop = function(){ tk.dead = true; if(tk.syn) tk.syn.stop(); else fade(a, 0, function(){ a.pause(); }); };
     function fb(){ if(tk.dead || tk.mode) return; tk.mode = 'synth'; tk.syn = synth(i); }
-    a.addEventListener('error', fb);
+    function doFail(){
+      if(tk.dead || tk.mode) return;
+      var alt = PISTES[i].src.normalize('NFD');
+      if(!tk.nfd && alt !== PISTES[i].src){ tk.nfd = true; a.src = encodeURI(alt); var q = a.play(); if(q && q.then) q.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .6); } }, function(){}); return; }
+      fb();
+    }
+    function fail(){ clearTimeout(tk.ft); tk.ft = setTimeout(doFail, 60); }
+    a.addEventListener('error', fail);
     a.addEventListener('ended', function(){ play(i + 1); });
     var pr = a.play();
-    if(pr && pr.then){ pr.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .6); } }, fb); } else { fb(); }
+    if(pr && pr.then){ pr.then(function(){ if(!tk.mode && !tk.dead){ tk.mode = 'file'; fade(a, .6); } }, function(e){ if(!e || e.name !== 'NotAllowedError') fail(); }); } else { fail(); }
   }
   function apply(){
     if(!trk) return;
